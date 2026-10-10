@@ -1,0 +1,414 @@
+/* ============================= */
+/* GLOBAL */
+/* ============================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6fb;
+  color: #172033;
+}
+
+
+/* ============================= */
+/* AUTH PAGE */
+/* ============================= */
+
+.page-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f6fb;
+  padding: 30px;
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 1000px;
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+.brand-panel {
+  background: linear-gradient(145deg, #33268f, #6848d7);
+  color: white;
+  padding: 70px 55px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-icon {
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.brand-panel h1 {
+  font-size: 48px;
+  margin: 0 0 12px;
+}
+
+.brand-tagline {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+.brand-description {
+  max-width: 400px;
+  line-height: 1.7;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.feature-list {
+  margin-top: 30px;
+  line-height: 2.5;
+  font-weight: 500;
+}
+
+.form-panel {
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.form-header {
+  margin-bottom: 30px;
+}
+
+.welcome-text {
+  font-size: 14px;
+  color: #6848d7;
+  font-weight: 600;
+}
+
+.form-header h2 {
+  font-size: 34px;
+  margin: 10px 0;
+}
+
+.form-header p {
+  color: #687083;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d8dce7;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+}
+
+.input-group input:focus {
+  border-color: #6848d7;
+  box-shadow: 0 0 0 3px rgba(104, 72, 215, 0.1);
+}
+
+.submit-button {
+  width: 100%;
+  border: none;
+  padding: 15px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #5139c6, #7651dd);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-button:hover {
+  opacity: 0.9;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.success-message {
+  background: #e8f8ef;
+  color: #168047;
+}
+
+.error-message {
+  background: #fff0f0;
+  color: #c73636;
+}
+
+.switch-section {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 14px;
+  color: #687083;
+}
+
+.switch-button {
+  border: none;
+  background: none;
+  color: #563dcc;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+
+/* ============================= */
+/* DASHBOARD */
+/* ============================= */
+
+.dashboard {
+  min-height: 100vh;
+  background: #f4f6fb;
+}
+
+
+/* NAVBAR */
+
+.dashboard-navbar {
+  height: 72px;
+  background: white;
+  border-bottom: 1px solid #e4e7ef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 50px;
+}
+
+.dashboard-logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: #4f38c4;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  color: #687083;
+  font-size: 14px;
+}
+
+.logout-button {
+  border: 1px solid #d8dce7;
+  background: white;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.logout-button:hover {
+  background: #f4f6fb;
+}
+
+
+/* MAIN */
+
+.dashboard-content {
+  width: 90%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 55px 0;
+}
+
+.dashboard-header {
+  margin-bottom: 35px;
+}
+
+.dashboard-header h1 {
+  margin: 0 0 10px;
+  font-size: 36px;
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: #687083;
+  font-size: 16px;
+}
+
+
+/* UPLOAD CARD */
+
+.upload-card {
+  background: white;
+  border-radius: 18px;
+  padding: 35px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+}
+
+.upload-area {
+  border: 2px dashed #cfd3df;
+  border-radius: 15px;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.upload-icon {
+  width: 55px;
+  height: 55px;
+  margin: auto;
+  border-radius: 50%;
+  background: #eeeaff;
+  color: #563dcc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+.upload-area h2 {
+  margin: 18px 0 8px;
+}
+
+.upload-area p {
+  color: #687083;
+  margin-bottom: 25px;
+}
+
+.choose-file-button {
+  display: inline-block;
+  background: #563dcc;
+  color: white;
+  padding: 13px 25px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.choose-file-button:hover {
+  background: #4630aa;
+}
+
+
+/* PREVIEW */
+
+.preview-section {
+  margin-top: 35px;
+  text-align: center;
+}
+
+.preview-section h3 {
+  margin-bottom: 20px;
+}
+
+.image-preview {
+  display: block;
+  max-width: 500px;
+  max-height: 400px;
+  width: auto;
+  height: auto;
+  margin: 0 auto 15px;
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.file-name {
+  color: #687083;
+  font-size: 14px;
+}
+
+.analyze-button {
+  margin-top: 15px;
+  padding: 14px 35px;
+  border: none;
+  border-radius: 9px;
+  background: #172033;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.analyze-button:hover {
+  background: #29344a;
+}
+
+
+/* RESULT */
+
+.result-card {
+  margin-top: 30px;
+  background: white;
+  border-radius: 18px;
+  padding: 30px 35px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+}
+
+.result-card h2 {
+  margin-top: 0;
+}
+
+.result-card p {
+  color: #687083;
+}
+
+
+/* ============================= */
+/* RESPONSIVE */
+/* ============================= */
+
+@media (max-width: 800px) {
+
+  .auth-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    padding: 40px;
+  }
+
+  .form-panel {
+    padding: 40px;
+  }
+
+  .dashboard-navbar {
+    padding: 0 20px;
+  }
+
+  .navbar-right span {
+    display: none;
+  }
+
+  .dashboard-content {
+    width: 94%;
+    padding: 30px 0;
+  }
+
+  .dashboard-header h1 {
+    font-size: 28px;
+  }
+
+}
