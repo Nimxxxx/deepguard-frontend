@@ -1,89 +1,133 @@
-import { useEffect, useState } from "react";
-
+import { useEffect, useState, useCallback } from "react";
 import Dashboard from "./pages/Dashboard";
 import AnalysisHistory from "./pages/AnalysisHistory";
-
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import "./App.css";
 
+// Check whether a JWT token is structurally valid and not expired
+function isTokenValid(token) {
+  if (!token) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1]));
+    if (payload.exp && Date.now() >= payload.exp * 1000) {
+      return false; // Token expired
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function App() {
-  // Check which page the browser is currently on
-  const getCurrentPage = () => {
-    if (window.location.pathname === "/analysis-history") {
+  const [token, setToken] = useState(() => {
+    const stored = localStorage.getItem("token");
+    if (stored && isTokenValid(stored)) {
+      return stored;
+    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    return null;
+  });
+
+  const getPageFromPath = (path, authenticated) => {
+    if (!authenticated) {
+      return path === "/register" ? "register" : "login";
+    }
+    if (path === "/analysis-history") {
       return "history";
     }
-
     return "dashboard";
   };
 
-  const [page, setPage] = useState(getCurrentPage);
+  const [page, setPage] = useState(() =>
+    getPageFromPath(window.location.pathname, Boolean(token))
+  );
 
-  // Handle browser back/forward buttons
+  const navigateTo = useCallback(
+    (path) => {
+      window.history.pushState({}, "", path);
+      setPage(getPageFromPath(path, Boolean(token)));
+    },
+    [token]
+  );
+
+  // Handle browser back and forward button clicks
   useEffect(() => {
     const handlePopState = () => {
-      setPage(getCurrentPage());
+      setPage(getPageFromPath(window.location.pathname, Boolean(token)));
     };
 
     window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [token]);
 
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
+  // Handle global 401 session expiration event
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setToken(null);
+      navigateTo("/login");
     };
-  }, []);
 
-  // ================================
-  // OPEN ANALYSIS HISTORY
-  // ================================
-  const handleOpenHistory = () => {
-    window.history.pushState(
-      {},
-      "",
-      "/analysis-history"
-    );
+    window.addEventListener("deepguard_session_expired", handleSessionExpired);
+    return () =>
+      window.removeEventListener(
+        "deepguard_session_expired",
+        handleSessionExpired
+      );
+  }, [navigateTo]);
 
-    setPage("history");
-  };
-
-  // ================================
-  // BACK TO DASHBOARD
-  // ================================
-  const handleBackToDashboard = () => {
-    window.history.pushState(
-      {},
-      "",
-      "/"
-    );
-
+  // Handle login or registration success
+  const handleLogin = () => {
+    const stored = localStorage.getItem("token");
+    setToken(stored);
+    window.history.pushState({}, "", "/");
     setPage("dashboard");
   };
 
-  // ================================
-  // LOGOUT
-  // ================================
+  // Handle logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
-    window.location.href = "/";
+    setToken(null);
+    window.history.pushState({}, "", "/login");
+    setPage("login");
   };
 
-  // ================================
-  // ANALYSIS HISTORY PAGE
-  // ================================
+  // Unauthenticated routing
+  if (!token) {
+    if (page === "register") {
+      return (
+        <Register
+          onLogin={handleLogin}
+          onNavigateToLogin={() => navigateTo("/login")}
+        />
+      );
+    }
+
+    return (
+      <Login
+        onLogin={handleLogin}
+        onNavigateToRegister={() => navigateTo("/register")}
+      />
+    );
+  }
+
+  // Authenticated routing
   if (page === "history") {
     return (
       <AnalysisHistory
-        onBackToDashboard={handleBackToDashboard}
+        onBackToDashboard={() => navigateTo("/")}
         onLogout={handleLogout}
       />
     );
   }
 
-  // ================================
-  // DASHBOARD PAGE
-  // ================================
   return (
     <Dashboard
-      onAnalysisHistory={handleOpenHistory}
+      onAnalysisHistory={() => navigateTo("/analysis-history")}
       onLogout={handleLogout}
     />
   );

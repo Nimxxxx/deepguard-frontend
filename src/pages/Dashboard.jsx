@@ -1,40 +1,42 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/client";
+import RobustnessPanel from "../RobustnessPanel";
 
-function Dashboard({ onLogout }) {
+function Dashboard({ onAnalysisHistory, onLogout }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [clientError, setClientError] = useState("");
 
-  // ================================
-  // OPEN ANALYSIS HISTORY
-  // ================================
-  const handleAnalysisHistory = () => {
-    window.location.href = "/analysis-history";
-  };
-
-  // ================================
-  // LOGOUT
-  // ================================
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
-    if (onLogout) {
-      onLogout();
-    } else {
-      window.location.reload();
+  const storedUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch {
+      return null;
     }
-  };
+  })();
 
   // ================================
-  // FILE SELECTION
+  // FILE SELECTION & VALIDATION
   // ================================
   const handleFileChange = (event) => {
+    setClientError("");
     const file = event.target.files[0];
 
     if (!file) {
+      return;
+    }
+
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setClientError("Unsupported file type. Please select a JPG, JPEG, or PNG image.");
+      return;
+    }
+
+    // 10MB limit
+    if (file.size > 10 * 1024 * 1024) {
+      setClientError("Image size exceeds the 10MB limit. Please choose a smaller image.");
       return;
     }
 
@@ -48,47 +50,45 @@ function Dashboard({ onLogout }) {
   // ================================
   const handleAnalyze = async () => {
     if (!selectedFile) {
-      alert("Please select an image first.");
+      setClientError("Please select an image first.");
       return;
     }
 
     setLoading(true);
     setResult(null);
+    setClientError("");
 
     const formData = new FormData();
     formData.append("image", selectedFile);
 
     try {
-      const response = await axios.post(
-        "https://deepguard-backend-a55o.onrender.com/api/analysis/analyze",
-        formData
-      );
+      const response = await api.post("/api/analysis/analyze", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
       console.log("DEEPGUARD RESULT:", response.data);
-
       setResult(response.data);
     } catch (error) {
       console.error("DEEPGUARD API ERROR:", error);
 
-      let errorMessage = "Something went wrong.";
+      let errorMessage = "Something went wrong during analysis.";
 
-      if (error.response) {
-        errorMessage =
-          "Backend error: " +
-          error.response.status +
-          " - " +
-          JSON.stringify(error.response.data);
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
       } else if (error.request) {
         errorMessage =
-          "Could not connect to the DeepGuard backend.";
-      } else {
-        errorMessage =
-          "Request error: " + error.message;
+          "Could not connect to the DeepGuard backend. Please verify your connection or try again shortly.";
+      } else if (error.message) {
+        errorMessage = error.message;
       }
 
       setResult({
         success: false,
-        message: errorMessage
+        message: errorMessage,
       });
     } finally {
       setLoading(false);
@@ -96,351 +96,251 @@ function Dashboard({ onLogout }) {
   };
 
   // ================================
-  // PREDICTION COLOR
+  // PREDICTION CLASS
   // ================================
   const getPredictionClass = () => {
     if (!result || !result.prediction) {
       return "";
     }
 
-    return result.prediction === "REAL"
+    return result.prediction.toUpperCase() === "REAL"
       ? "prediction-real"
       : "prediction-deepfake";
   };
 
   return (
     <div className="dashboard">
-
       {/* ================================= */}
       {/* HEADER */}
       {/* ================================= */}
-
       <header className="dashboard-header">
-
-        <div className="dashboard-brand">
-
-          <div className="brand-logo">
-            D
-          </div>
-
+        <div>
           <div>
             <h1>DeepGuard</h1>
             <p>AI-Powered Deepfake Detection</p>
           </div>
-
         </div>
 
-        <div className="dashboard-header-actions">
-
-          {/* ANALYSIS HISTORY */}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          {storedUser?.name && (
+            <span
+              style={{
+                fontSize: "13px",
+                color: "#5b6b88",
+                fontWeight: "600",
+                marginRight: "4px",
+              }}
+            >
+              👤 {storedUser.name}
+            </span>
+          )}
 
           <button
             type="button"
-            className="analysis-history-button"
-            onClick={handleAnalysisHistory}
+            className="dg-secondary-button"
+            onClick={onAnalysisHistory}
           >
             Analysis History
           </button>
 
-          {/* LOGOUT */}
-
           <button
             type="button"
             className="logout-button"
-            onClick={handleLogout}
+            onClick={onLogout}
           >
             Logout
           </button>
-
         </div>
-
       </header>
 
-
       {/* ================================= */}
-      {/* MAIN */}
+      {/* MAIN CONTENT */}
       {/* ================================= */}
-
       <main className="dashboard-main">
-
-        {/* ================================= */}
-        {/* HERO */}
-        {/* ================================= */}
-
+        {/* HERO SECTION */}
         <section className="hero-section">
-
-          <p className="hero-label">
-            AI-POWERED DETECTION
-          </p>
-
-          <h2>
-            Detect AI-Generated Images
-          </h2>
-
+          <h2>Detect AI-Generated Images</h2>
           <p>
-            Upload an image and let DeepGuard
-            analyze whether it is real or
-            AI-generated.
+            Upload an image and let DeepGuard&apos;s Vision Transformer model analyze
+            micro-artifacts, texture consistency, and generative features to determine
+            whether the image is authentic or synthesized.
           </p>
-
         </section>
 
-
-        {/* ================================= */}
         {/* UPLOAD CARD */}
-        {/* ================================= */}
-
         <section className="upload-card">
-
-          <h2>
-            Upload an Image
-          </h2>
-
+          <h2>Upload an Image</h2>
           <p className="upload-description">
-            Select a JPG, JPEG or PNG image for analysis.
+            Select a JPG, JPEG, or PNG image (up to 10MB) for neural network inference.
           </p>
 
-
-          {/* FILE INPUT */}
-
-          <input
-            type="file"
-            accept="image/jpeg,image/jpg,image/png"
-            onChange={handleFileChange}
-          />
-
-
-          {/* IMAGE PREVIEW */}
-
-          {preview && (
-            <div className="preview-section">
-
-              <h3>
-                Selected Image
-              </h3>
-
-              <img
-                src={preview}
-                alt="Selected"
-                className="image-preview"
-              />
-
-              <p>
-                {selectedFile?.name}
-              </p>
-
+          {clientError && (
+            <div className="auth-error" style={{ marginBottom: "18px" }}>
+              {clientError}
             </div>
           )}
 
+          <input
+            type="file"
+            accept="image/jpeg,image/jpg,image/png,image/webp"
+            onChange={handleFileChange}
+            aria-label="Upload an image"
+          />
+
+          {/* IMAGE PREVIEW */}
+          {preview && (
+            <div className="preview-section">
+              <h3>Selected Image</h3>
+              <img
+                src={preview}
+                alt="Selected preview"
+                className="image-preview"
+              />
+              <p>
+                <strong>{selectedFile?.name}</strong> (
+                {(selectedFile?.size / 1024).toFixed(1)} KB)
+              </p>
+            </div>
+          )}
 
           {/* ANALYZE BUTTON */}
-
           <button
             type="button"
             className="analyze-button"
             onClick={handleAnalyze}
             disabled={loading || !selectedFile}
           >
-            {loading
-              ? "Analyzing..."
-              : "Analyze Image"}
+            {loading ? "Analyzing Image..." : "Analyze Image"}
           </button>
-
         </section>
 
-
-        {/* ================================= */}
         {/* RESULT CARD */}
-        {/* ================================= */}
-
         <section className="result-card">
-
-          <h2>
-            DeepGuard Analysis
-          </h2>
-
+          <h2>DeepGuard Analysis</h2>
 
           {/* EMPTY STATE */}
-
-          {!result && (
+          {!result && !loading && (
             <div className="empty-result">
-
               <p>
-                Your analysis result will appear here.
+                Your analysis result will appear here after clicking &quot;Analyze Image&quot;.
               </p>
-
             </div>
           )}
 
+          {/* LOADING STATE */}
+          {loading && (
+            <div className="empty-result" style={{ flexDirection: "column", gap: "10px" }}>
+              <div style={{ fontSize: "24px" }}>⚙️</div>
+              <p style={{ fontWeight: "600", color: "#3159e8" }}>
+                DeepGuard Vision Transformer is analyzing the image...
+              </p>
+            </div>
+          )}
 
           {/* SUCCESS RESULT */}
-
           {result && result.success && (
-
             <div className="analysis-result">
-
-
               {/* DETECTION RESULT */}
-
               <div className="result-header">
-
-                <p className="result-label">
-                  DETECTION RESULT
-                </p>
-
-                <h1 className={getPredictionClass()}>
-                  {result.prediction}
-                </h1>
-
+                <p className="result-label">DETECTION RESULT</p>
+                <h1 className={getPredictionClass()}>{result.prediction}</h1>
                 <p className="confidence">
-                  Confidence:{" "}
-                  <strong>
-                    {result.confidence}%
-                  </strong>
+                  Confidence: <strong>{result.confidence}%</strong>
                 </p>
-
               </div>
 
-
               {/* PROBABILITY BREAKDOWN */}
-
               <div className="probability-section">
-
-                <h3>
-                  Prediction Breakdown
-                </h3>
-
+                <h3>Prediction Breakdown</h3>
 
                 {/* REAL */}
-
                 <div className="probability-row">
-
-                  <span>
-                    Real
-                  </span>
-
-                  <strong>
-                    {result.realProbability}%
-                  </strong>
-
+                  <span>Real Image Probability</span>
+                  <strong>{result.realProbability}%</strong>
                 </div>
-
                 <div className="probability-bar">
-
                   <div
                     className="real-bar"
                     style={{
-                      width: `${result.realProbability}%`
+                      width: `${Math.min(100, Math.max(0, result.realProbability))}%`,
                     }}
                   />
-
                 </div>
-
 
                 {/* AI GENERATED */}
-
                 <div className="probability-row">
-
-                  <span>
-                    AI-Generated
-                  </span>
-
-                  <strong>
-                    {result.deepfakeProbability}%
-                  </strong>
-
+                  <span>AI-Generated / Deepfake Probability</span>
+                  <strong>{result.deepfakeProbability}%</strong>
                 </div>
-
                 <div className="probability-bar">
-
                   <div
                     className="deepfake-bar"
                     style={{
-                      width: `${result.deepfakeProbability}%`
+                      width: `${Math.min(100, Math.max(0, result.deepfakeProbability))}%`,
                     }}
                   />
-
                 </div>
-
               </div>
-
 
               {/* IMAGE INFORMATION */}
-
               <div className="image-information">
-
-                <h3>
-                  Image Information
-                </h3>
-
+                <h3>Image Information</h3>
                 <p>
-                  <strong>
-                    File:
-                  </strong>{" "}
-                  {result.fileName}
+                  <strong>File:</strong> {result.fileName}
                 </p>
-
                 <p>
-                  <strong>
-                    Type:
-                  </strong>{" "}
-                  {result.contentType}
+                  <strong>Type:</strong> {result.contentType || "image/jpeg"}
                 </p>
-
+                <p>
+                  <strong>Analyzed At:</strong>{" "}
+                  {result.analyzedAt
+                    ? new Date(result.analyzedAt).toLocaleString()
+                    : new Date().toLocaleString()}
+                </p>
               </div>
-
 
               {/* MODEL INFORMATION */}
-
               <div className="model-information">
-
-                <h3>
-                  Model Information
-                </h3>
-
+                <h3>Model Information</h3>
                 <p>
-                  <strong>
-                    Model:
-                  </strong>{" "}
-                  {result.model}
+                  <strong>Model:</strong> {result.model || "DeepGuard ViT Deepfake Detector"}
                 </p>
-
                 <p>
-                  <strong>
-                    Status:
-                  </strong>{" "}
-                  Analysis completed successfully
+                  <strong>Status:</strong> Analysis completed & persisted to MySQL history.
                 </p>
-
               </div>
-
             </div>
-
           )}
-
 
           {/* ERROR RESULT */}
-
           {result && !result.success && (
-
             <div className="error-result">
-
-              <h3>
-                Analysis Failed
-              </h3>
-
-              <p>
-                {result.message}
-              </p>
-
+              <h3>Analysis Failed</h3>
+              <p>{result.message}</p>
+              <button
+                type="button"
+                onClick={handleAnalyze}
+                style={{
+                  marginTop: "12px",
+                  padding: "8px 16px",
+                  background: "#d33232",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "8px",
+                  fontWeight: "600",
+                }}
+              >
+                Retry Analysis
+              </button>
             </div>
-
           )}
-
         </section>
 
+        {/* ROBUSTNESS ANALYSIS PANEL */}
+        {selectedFile && (
+          <RobustnessPanel selectedFile={selectedFile} />
+        )}
       </main>
-
     </div>
   );
 }
