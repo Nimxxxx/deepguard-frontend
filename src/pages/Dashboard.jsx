@@ -60,7 +60,7 @@ function Dashboard({ onLogout }) {
 
     try {
       const response = await axios.post(
-        "http://localhost:8080/api/analysis/analyze",
+        "https://deepguard-backend-a55o.onrender.com/api/analysis/analyze",
         formData
       );
 

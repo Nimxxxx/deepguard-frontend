@@ -16,7 +16,7 @@ function AnalysisHistory({ onBackToDashboard, onLogout }) {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:8080/api/analysis/history"
+        "https://deepguard-backend-a55o.onrender.com/api/analysis/history"
       );
 
       console.log("ANALYSIS HISTORY:", response.data);
@@ -67,7 +67,7 @@ function AnalysisHistory({ onBackToDashboard, onLogout }) {
 
     try {
       await axios.delete(
-        `http://localhost:8080/api/analysis/${id}`
+        `https://deepguard-backend-a55o.onrender.com/api/analysis/${id}`
       );
 
       setAnalyses((previous) =>

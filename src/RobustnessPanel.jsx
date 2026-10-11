@@ -31,7 +31,7 @@ function RobustnessPanel({ selectedFile }) {
     try {
 
       const response = await axios.post(
-          "http://localhost:8080/api/analysis/robustness-test",
+          "https://deepguard-backend-a55o.onrender.com/api/analysis/robustness-test",
         formData
       );
 
